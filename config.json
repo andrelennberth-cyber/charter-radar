@@ -58,5 +58,11 @@
     "min_peers": 12,
     "alert_discount": 0.25,
     "max_beach_m": 1500
+  },
+  "mail": {
+    "min_drop": 0.1,
+    "min_discount": 0.15,
+    "min_days": 3,
+    "max_alerts": 5
   }
 }

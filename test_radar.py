@@ -52,4 +52,5 @@ class T(unittest.TestCase):
         radar.save(self.db, 1, "SE", rows)
         _, top = radar.rank(self.db)
         self.assertEqual(top[0]["hotel"], "Fynd"); self.assertAlmostEqual(top[0]["discount"], .4)
-unittest.main()
+if __name__ == "__main__":
+    unittest.main()
