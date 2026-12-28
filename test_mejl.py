@@ -56,6 +56,15 @@ class T(unittest.TestCase):
             body = '{"results":[{"url":"https://x/hotel/99/2/h","total_price":%d}]}' % price
             with mock.patch.object(radar, "get", return_value=body): self.assertEqual(mejl.still_available(t), ok)
         with mock.patch.object(radar, "get", side_effect=OSError): self.assertFalse(mejl.still_available(t))
+    def test_test_mail_to_others_skips_sender(self):
+        env = dict(MAIL_FROM="a@x.se", MAIL_TO="A@x.se, b@x.se", MAIL_APP_PASSWORD="x")
+        for to, ok in ((env["MAIL_TO"], True), ("a@x.se", False)):
+            with mock.patch.dict("os.environ", {**env, "MAIL_TO": to}), mock.patch.object(radar, "DB", ":memory:"), \
+                 mock.patch.object(radar, "rank", return_value=({"id": 1}, [])), mock.patch.object(mejl, "weekly"), mock.patch.object(mejl, "send") as s:
+                if ok:
+                    mejl.main("test-ovriga"); self.assertEqual(s.call_args[0][1], ["b@x.se"])
+                else:
+                    self.assertRaises(SystemExit, mejl.main, "test-ovriga"); s.assert_not_called()
     def test_nothing_is_sent_without_credentials(self):
         with mock.patch.dict("os.environ", {}, clear=True), mock.patch.object(radar, "DB", ":memory:"), \
              mock.patch.object(radar, "rank", return_value=({"id": 1}, [])), mock.patch.object(mejl, "send") as s:

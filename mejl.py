@@ -3,6 +3,7 @@
 
   python3 mejl.py            skickar fyndlarm och, på söndagar, veckomejlet
   python3 mejl.py test       skickar ett veckomejl enbart till avsändaren
+  python3 mejl.py test-ovriga  skickar samma testmejl till alla i MAIL_TO utom avsändaren
   python3 mejl.py visa FIL   sparar ett exempel på veckomejlet utan att skicka
 
 Adresser och applösenord läses från MAIL_FROM, MAIL_TO och MAIL_APP_PASSWORD.
@@ -207,6 +208,12 @@ def main(cmd=None, path=None):
     if cmd == "test":
         send(weekly(db, run, trips), [os.environ["MAIL_FROM"].strip()])
         return print("Testmejl skickat till avsändaren")
+    if cmd == "test-ovriga":
+        others = [a for a in to if a.lower() != os.environ["MAIL_FROM"].strip().lower()]
+        if not others:
+            sys.exit("MAIL_TO innehåller ingen annan adress än avsändarens.")
+        send(weekly(db, run, trips), others)
+        return print(f"Testmejl skickat till {len(others)} övriga mottagare")
     now = dt.datetime.now(TZ)
     hits = []
     for t in find_alerts(db, run, trips)[:15]:
