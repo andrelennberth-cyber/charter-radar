@@ -4,6 +4,11 @@ on:
     # UTC: 08.17, 14.17 och 20.17 svensk vintertid, en timme senare på sommartid
     - cron: "17 7,13,19 * * *"
   workflow_dispatch:
+    inputs:
+      testmejl:
+        description: Skicka ett testmejl till avsändaren
+        type: boolean
+        default: false
 permissions:
   contents: write
   pages: write
@@ -22,7 +27,7 @@ jobs:
       RADAR_PASSWORD: ${{ secrets.RADAR_PASSWORD }}
     steps:
       - uses: actions/checkout@v4
-      - run: python3 test_radar.py
+      - run: python3 test_radar.py && python3 test_mejl.py
       - run: bash publish.sh restore
       - run: python3 radar.py collect
       - run: bash publish.sh save
@@ -34,3 +39,11 @@ jobs:
           path: site
       - id: deploy
         uses: actions/deploy-pages@v4
+      - name: Skicka mejl
+        env:
+          MAIL_FROM: ${{ secrets.MAIL_FROM }}
+          MAIL_TO: ${{ secrets.MAIL_TO }}
+          MAIL_APP_PASSWORD: ${{ secrets.MAIL_APP_PASSWORD }}
+        run: python3 mejl.py ${{ inputs.testmejl && 'test' || '' }}
+      - name: Spara vilka mejl som skickats
+        run: bash publish.sh save
