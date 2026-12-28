@@ -1,0 +1,36 @@
+name: Hämta priser
+on:
+  schedule:
+    # UTC: 08.17, 14.17 och 20.17 svensk vintertid, en timme senare på sommartid
+    - cron: "17 7,13,19 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: radar
+  cancel-in-progress: false
+jobs:
+  radar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    env:
+      RADAR_PASSWORD: ${{ secrets.RADAR_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 test_radar.py
+      - run: bash publish.sh restore
+      - run: python3 radar.py collect
+      - run: bash publish.sh save
+      - run: python3 radar.py build
+      - run: bash publish.sh site
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v4
