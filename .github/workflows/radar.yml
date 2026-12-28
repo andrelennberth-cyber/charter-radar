@@ -6,9 +6,10 @@ on:
   workflow_dispatch:
     inputs:
       testmejl:
-        description: Skicka ett testmejl till avsändaren
-        type: boolean
-        default: false
+        description: Skicka testmejl
+        type: choice
+        options: [nej, till avsändaren, till övriga mottagare]
+        default: nej
 permissions:
   contents: write
   pages: write
@@ -44,6 +45,6 @@ jobs:
           MAIL_FROM: ${{ secrets.MAIL_FROM }}
           MAIL_TO: ${{ secrets.MAIL_TO }}
           MAIL_APP_PASSWORD: ${{ secrets.MAIL_APP_PASSWORD }}
-        run: python3 mejl.py ${{ inputs.testmejl && 'test' || '' }}
+        run: python3 mejl.py ${{ inputs.testmejl == 'till avsändaren' && 'test' || inputs.testmejl == 'till övriga mottagare' && 'test-ovriga' || '' }}
       - name: Spara vilka mejl som skickats
         run: bash publish.sh save
