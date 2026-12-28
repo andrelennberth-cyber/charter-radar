@@ -1,0 +1,62 @@
+{
+  "adults": 2,
+  "origins": {
+    "MMX": {
+      "name": "Malmö",
+      "pages": 6
+    },
+    "CPH": {
+      "name": "Köpenhamn",
+      "pages": 3
+    }
+  },
+  "countries": [
+    "ES",
+    "GR",
+    "CY",
+    "IT",
+    "PT",
+    "AL",
+    "HR",
+    "MT",
+    "BG",
+    "ME",
+    "TN",
+    "MA",
+    "TH",
+    "FR",
+    "MU",
+    "OM"
+  ],
+  "excluded_countries": [
+    "TR",
+    "EG"
+  ],
+  "depart_from": "2027-05-01",
+  "depart_to": "2027-05-31",
+  "night_ranges": [
+    [
+      7,
+      8
+    ],
+    [
+      9,
+      14
+    ]
+  ],
+  "min_stars": 3,
+  "air_temp_min": 23,
+  "markets": {
+    "SE": "www.sistaminuten.se",
+    "DK": "www.afbudsrejser.dk"
+  },
+  "report": {
+    "min_stars": 3.5,
+    "min_guest_rating": 8.0,
+    "air_temp_min": 24,
+    "air_temp_max": 28,
+    "min_peers": 12,
+    "alert_discount": 0.25,
+    "max_beach_m": 1500
+  }
+}
