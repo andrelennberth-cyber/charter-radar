@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Charter Radar</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b4f6c'/%3E%3Ccircle cx='16' cy='17' r='7' fill='%23ffc53d'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#071e2a);--ink:light-dark(#0a2533,#eef6f8);--dim:light-dark(#4c6470,#a3bac4);
+--line:light-dark(#d5e0e4,#1f4254);--sea:#0b4f6c;--sun:#ffc53d;--card:light-dark(#fff,#0d2c3b);--hot:light-dark(#c2371f,#ff9078);--field:light-dark(#fff,#0d2c3b)}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Avenir Next","Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}a{color:inherit}button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.w{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
+header{background:var(--sea);color:#fff}
+.bar{display:flex;flex-wrap:wrap;gap:4px 20px;align-items:baseline;justify-content:space-between;padding-block:16px}
+.bar b{font-size:20px}.bar p{font-size:14px;color:#d3e6ee}
+.hero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);background:var(--sun);color:#2b1d00}
+.hero .pic{min-height:400px;background:#0b4f6c center/cover}
+.hero .txt{padding:clamp(24px,4vw,56px);display:flex;flex-direction:column;justify-content:center;gap:14px;align-items:flex-start}
+.hero h1{font-size:clamp(32px,4.2vw,50px);line-height:1.05;font-weight:700;text-wrap:balance}
+.hero .kr{font-size:clamp(30px,3.6vw,44px);font-weight:700;line-height:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 20px;border:0;border-radius:8px;background:var(--sea);color:#fff;font-weight:600;text-decoration:none;cursor:pointer}
+.btn:hover{background:#083c52}
+.filters{display:flex;flex-wrap:wrap;gap:12px;padding-block:24px 8px;align-items:end}
+.filters label{display:grid;gap:4px;font-size:14px;color:var(--dim)}
+select,input[type=password]{min-height:44px;font-size:16px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--ink);max-width:100%}
+.filters .chk{display:flex;align-items:center;gap:8px;min-height:44px;color:var(--ink);font-size:16px;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--sea)}
+#count{padding-block:8px 16px;color:var(--dim)}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:24px;padding-bottom:32px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.card .pic{position:relative;aspect-ratio:3/2;background:linear-gradient(#8fd0e6 58%,#0b4f6c 58%)}
+.card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.tag{position:absolute;left:12px;top:12px;background:var(--sun);color:#2b1d00;font-weight:700;font-size:14px;padding:3px 10px;border-radius:6px}
+.save{position:absolute;right:8px;top:8px;width:44px;height:44px;border:0;border-radius:50%;background:#fff;color:#0b4f6c;cursor:pointer;display:grid;place-items:center}
+.save svg{width:22px;fill:none;stroke:currentColor;stroke-width:2}.save[aria-pressed=true] svg{fill:#c2371f;stroke:#c2371f}
+.body{padding:16px;display:grid;gap:8px;flex:1;align-content:start}
+.body h2{font-size:20px;line-height:1.2;overflow-wrap:anywhere}.sub{color:var(--dim);font-size:15px}
+.price{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px}.price b{font-size:26px;line-height:1.2}.price span{font-size:14px;color:var(--dim)}
+.cmp{font-size:15px;font-weight:600}.cmp.good{color:var(--hot)}
+details{border-top:1px solid var(--line);padding-top:4px}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+summary::before{content:"+";width:20px}details[open] summary::before{content:"−"}
+.alts{list-style:none;margin:0 0 12px;padding:0;font-size:15px}.alts li{border-top:1px solid var(--line)}
+.alts a{display:flex;justify-content:space-between;gap:12px;padding:10px 0;text-decoration:none}.alts a:hover{text-decoration:underline}.alts b{white-space:nowrap}
+.hist{font-size:14px;color:var(--dim);margin-bottom:12px}.hist svg{display:block;width:100%;height:72px;margin-block:6px;overflow:visible}
+.card .btn{margin-top:4px}
+#more{margin:0 auto 40px;display:flex}
+footer{background:var(--sea);color:#e4f0f5;font-size:15px}footer .w{padding-block:32px;display:grid;gap:8px;max-width:1240px}footer p{max-width:75ch}
+#lock{min-height:100vh;display:grid;place-items:center;background:linear-gradient(#ffd977,#ffc53d 55%,#0b4f6c 55%);padding:16px}
+#lock form{background:var(--bg);padding:28px;border-radius:12px;width:min(100%,380px);display:grid;gap:14px}#lock h1{font-size:32px;line-height:1.1}
+#lock label{display:grid;gap:4px}.err{color:var(--hot);font-weight:600}
+.empty{grid-column:1/-1;padding:32px 0}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}.hero .pic{min-height:230px}.filters>label:not(.chk){flex:1 1 140px}.filters select{width:100%}}
+</style>
+</head>
+<body>
+<main id="lock" hidden>
+  <form id="login">
+    <h1>Charter Radar</h1>
+    <label for="pw">Lösenord<input id="pw" type="password" autocomplete="current-password" required></label>
+    <label class="chk" for="keep" style="display:flex"><input id="keep" type="checkbox"> Kom ihåg på den här datorn</label>
+    <button class="btn" id="open">Öppna</button>
+    <p class="err" id="err" role="alert" hidden></p>
+  </form>
+</main>
+<div id="app" hidden>
+  <header><div class="w bar"><b>Charter Radar</b><p id="stamp"></p></div></header>
+  <section class="hero" id="hero" aria-label="Bästa resan just nu"></section>
+  <main class="w">
+    <div class="filters" id="filters">
+      <label for="f-origin">Flygplats<select id="f-origin"><option value="">Alla</option></select></label>
+      <label for="f-country">Land<select id="f-country"><option value="">Alla</option></select></label>
+      <label for="f-nights">Längd<select id="f-nights"><option value="">7–14 nätter</option><option value="7-8">7–8 nätter</option><option value="9-14">9–14 nätter</option></select></label>
+      <label for="f-max">Högsta pris för två<select id="f-max"><option value="">Inget tak</option><option value="10000">10 000 kr</option><option value="15000">15 000 kr</option><option value="20000">20 000 kr</option><option value="30000">30 000 kr</option></select></label>
+      <label for="f-sort">Sortera<select id="f-sort"><option value="score">Bäst först</option><option value="sek">Lägst pris</option><option value="disc">Störst skillnad</option><option value="rating">Högst betyg</option><option value="dep">Tidigast avresa</option></select></label>
+      <label class="chk" for="f-adults"><input type="checkbox" id="f-adults"> Barnfritt</label>
+      <label class="chk" for="f-saved"><input type="checkbox" id="f-saved"> Sparade</label>
+    </div>
+    <p id="count" role="status"></p>
+    <div id="list"></div>
+    <button class="btn" id="more" hidden>Visa fler</button>
+  </main>
+  <footer><div class="w">
+    <p>Priserna gäller två vuxna och kommer från Sistaminuten.se och Afbudsrejser.dk. Danska priser är omräknade till kronor. Bagage och transfer kan tillkomma, så kontrollera alltid slutpriset hos säljaren.</p>
+    <p>"Under liknande" jämför priset per natt med strandhotell från samma flygplats, i samma land, med samma antal stjärnor och måltider.</p>
+  </div></footer>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id), LS={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}}};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'), link=u=>/^https:\/\//.test(u)?esc(u):'#';
+const kr=n=>Math.round(n).toLocaleString('sv-SE')+' kr';
+const day=s=>new Date(s.slice(0,10)+'T12:00').toLocaleDateString('sv-SE',{day:'numeric',month:'long'});
+const F=['origin','country','nights','max','sort','adults','saved'];
+let D,shown=24,saved=new Set(JSON.parse(LS.get('radar-saved')||'[]'));
+
+async function decrypt(buf,pw){                       // samma format som "openssl enc -aes-256-cbc -pbkdf2"
+  const b=new Uint8Array(buf), base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']);
+  const bits=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:b.slice(8,16),iterations:600000},base,384));
+  const key=await crypto.subtle.importKey('raw',bits.slice(0,32),'AES-CBC',false,['decrypt']);
+  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-CBC',iv:bits.slice(32)},key,b.slice(16))));
+}
+function pick(){
+  const v=id=>$('f-'+id).value, [lo,hi]=(v('nights')||'0-99').split('-').map(Number);
+  const rows=D.trips.filter(t=>(!v('origin')||t.origin==v('origin'))&&(!v('country')||t.country==v('country'))&&t.nights>=lo&&t.nights<=hi
+    &&(!v('max')||t.sek<=+v('max'))&&(!$('f-adults').checked||t.adults)&&(!$('f-saved').checked||saved.has(t.id)));
+  const s=v('sort'), dir={sek:1,dep:1}[s]||-1, groups=new Map();
+  rows.sort((a,b)=>(a[s]<b[s]?-1:a[s]>b[s]?1:0)*dir||b.score-a.score);
+  for(const t of rows) groups.has(t.id)?groups.get(t.id).push(t):groups.set(t.id,[t]);
+  return [...groups.values()];
+}
+const mat={'ingen mat':'utan mat','okänt':'måltider ej angivna'};
+const when=t=>`${day(t.dep)}, ${t.nights} nätter från ${esc(D.origins[t.origin])}`;
+function verdict(t){
+  const first=t.hist[0][1], low=Math.min(...t.hist.map(h=>h[1])), days=(new Date(D.updated)-new Date(t.hist[0][0]))/864e5;
+  if(days>=7&&t.sek<=low&&t.sek<first*.95) return ['Lägsta priset hittills',1];
+  const p=Math.round(t.disc*100);
+  return p>=3?[`${p} % under liknande`,t.disc>=D.alert]:p<=-3?[`${-p} % över liknande`,0]:['Som liknande hotell',0];
+}
+function chart(t){
+  const h=t.hist, a=h.map(x=>x[1]), lo=Math.min(...a), hi=Math.max(...a);
+  if(lo==hi) return `<div class="hist">Priset har varit ${kr(lo)} sedan ${day(h[0][0])}.</div>`;
+  const T=h.map(x=>+new Date(x[0])), X=i=>(T[i]-T[0])/(T.at(-1)-T[0])*300, Y=v=>66-(v-lo)/(hi-lo)*58;
+  let d=`M0 ${Y(a[0])}`;for(let i=1;i<a.length;i++) d+=`H${X(i).toFixed(1)}V${Y(a[i]).toFixed(1)}`;
+  return `<div class="hist">Pris sedan ${day(h[0][0])}: lägst ${kr(lo)}, högst ${kr(hi)}<svg viewBox="0 0 300 72" preserveAspectRatio="none" role="img" aria-label="Prisutveckling från ${kr(a[0])} till ${kr(t.sek)}"><path d="${d}" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke"/></svg></div>`;
+}
+function card([t,...alts]){
+  const [txt,good]=verdict(t);
+  return `<article class="card"><div class="pic">${t.img?`<img src="${link(t.img)}" alt="" loading="lazy">`:''}${t.adults?'<span class="tag">Barnfritt</span>':''}
+  <button class="save" data-id="${esc(t.id)}" aria-pressed="${saved.has(t.id)}" aria-label="Spara ${esc(t.hotel)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20S4 15 4 9a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11z"/></svg></button></div>
+  <div class="body"><h2>${esc(t.hotel)}</h2><p class="sub">${esc(t.place)}, ${esc(t.country)}</p>
+  <p class="sub">${esc(t.stars)} stjärnor, betyg ${esc(t.rating)}, cirka ${esc(t.temp)}°, ${esc(t.beach)} m till stranden</p>
+  <p>${when(t)}</p><div class="price"><b>${kr(t.sek)}</b><span>för två, ${esc(mat[t.board]||t.board)}</span></div>
+  <p class="cmp ${good?'good':''}">${txt}</p>
+  <details><summary>Pris och datum</summary>${chart(t)}<p class="hist">${esc(t.room)}${t.cur=='DKK'?`. Danskt pris: ${esc(t.price)} DKK`:''}</p>
+  ${alts.length?`<ul class="alts">${alts.slice().sort((a,b)=>a.sek-b.sek).slice(0,8).map(a=>`<li><a href="${link(a.url)}" target="_blank" rel="noopener noreferrer"><span>${when(a)}</span><b>${kr(a.sek)}</b></a></li>`).join('')}</ul>`:''}</details>
+  <a class="btn" href="${link(t.url)}" target="_blank" rel="noopener noreferrer">Se resan hos ${esc(t.seller)}</a></div></article>`;
+}
+function draw(){
+  const g=pick();
+  $('count').textContent=`${g.length} hotell`;
+  $('list').innerHTML=g.slice(0,shown).map(card).join('')||`<p class="empty">${$('f-saved').checked&&!saved.size?'Du har inte sparat några hotell än. Tryck på hjärtat på en resa.':'Inga resor matchar. Prova ett högre pris eller en annan flygplats.'}</p>`;
+  $('more').hidden=g.length<=shown;
+  LS.set('radar-filter',JSON.stringify(F.map(f=>$('f-'+f).type=='checkbox'?$('f-'+f).checked:$('f-'+f).value)));
+}
+function hero(){
+  const t=D.trips[0]; if(!t){$('hero').hidden=true;return}
+  $('hero').innerHTML=`<div class="pic"></div><div class="txt"><p>Bästa resan just nu</p><h1>${esc(t.hotel)}, ${esc(t.country)}</h1>
+  <p>${when(t)}. ${esc(t.stars)} stjärnor, betyg ${esc(t.rating)}, cirka ${esc(t.temp)}°, ${esc(mat[t.board]||t.board)}${t.adults?', barnfritt':''}.</p>
+  <p class="kr">${kr(t.sek)}</p><p>för två. ${verdict(t)[0]}.</p><a class="btn" href="${link(t.url)}" target="_blank" rel="noopener noreferrer">Se resan hos ${esc(t.seller)}</a></div>`;
+  if(/^https:\/\//.test(t.img||'')) $('hero').firstChild.style.backgroundImage=`url("${encodeURI(decodeURI(t.img)).replace(/"/g,'%22')}")`;
+}
+function start(d){
+  D=d;$('lock').hidden=true;$('app').hidden=false;
+  const u=new Date(d.updated), old=(Date.now()-u)/36e5>24;
+  $('stamp').textContent=`${old?'Obs, gamla priser. ':''}Uppdaterad ${u.toLocaleString('sv-SE',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}. ${d.runs==1?'Första hämtningen.':`${d.runs} hämtningar sedan ${day(d.since)}.`}${d.partial?' Den senaste blev ofullständig.':''}`;
+  for(const [k,v] of Object.entries(d.origins)) $('f-origin').add(new Option(v,k));
+  for(const c of [...new Set(d.trips.map(t=>t.country))].sort((a,b)=>a.localeCompare(b,'sv'))) $('f-country').add(new Option(c,c));
+  const f=JSON.parse(LS.get('radar-filter')||'null'); if(f) F.forEach((n,i)=>{const e=$('f-'+n);if(e.type=='checkbox')e.checked=f[i];else{e.value=f[i];if(e.selectedIndex<0)e.selectedIndex=0}});
+  hero();draw();
+}
+$('filters').addEventListener('change',()=>{shown=24;draw()});
+$('more').onclick=()=>{shown+=24;draw()};
+$('list').addEventListener('click',e=>{const b=e.target.closest('.save');if(!b)return;const i=b.dataset.id;saved.has(i)?saved.delete(i):saved.add(i);LS.set('radar-saved',JSON.stringify([...saved]));b.setAttribute('aria-pressed',saved.has(i));if($('f-saved').checked)draw()});
+$('list').addEventListener('error',e=>{if(e.target.tagName=='IMG')e.target.remove()},true);
+(async()=>{
+  let enc; const get=u=>fetch(u,{cache:'no-cache'});
+  try{
+    const r=await get('data.enc'); if(r.ok) enc=await r.arrayBuffer(); else {const p=await get('data.json');if(!p.ok)throw 0;return start(await p.json())}
+  }catch{$('lock').hidden=false;$('login').innerHTML='<h1>Charter Radar</h1><p>Priserna gick inte att hämta. Ladda om sidan om en stund.</p>';return}
+  const old=LS.get('radar-pw'); if(old){try{return start(await decrypt(enc,old))}catch{LS.set('radar-pw',null)}}
+  $('lock').hidden=false;$('pw').focus();
+  $('login').onsubmit=async e=>{e.preventDefault();$('err').hidden=true;$('open').disabled=true;
+    let d;try{d=await decrypt(enc,$('pw').value)}catch{$('err').textContent='Fel lösenord. Försök igen.';$('err').hidden=false;$('open').disabled=false;return}
+    if($('keep').checked)LS.set('radar-pw',$('pw').value);start(d)};
+})();
+}
+</script>
+</body>
+</html>
