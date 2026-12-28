@@ -54,6 +54,13 @@ def windows(start, end, days=7):
         a += dt.timedelta(days)
 
 
+def country_windows(code):
+    """Veckorna för ett land. Tidigare start läggs före, så att de vanliga veckorna aldrig flyttas."""
+    start = CFG.get("country_rules", {}).get(code, {}).get("depart_from", CFG["depart_from"])
+    before = dt.date.fromisoformat(CFG["depart_from"]) - dt.timedelta(1)
+    return [*windows(start, before.isoformat()), *windows(CFG["depart_from"], CFG["depart_to"])]
+
+
 def board(room):
     t = room.lower()
     for label, pat in (("all inclusive", r"all.?incl|allt inkl|alt inkl"), ("helpension", r"helpension|helpension|fuldpension|full board"),
@@ -73,7 +80,7 @@ def hotel_id(x):
 def cell(x):
     """(veckans första dag, längdintervall) för en resa."""
     d = dt.date.fromisoformat(x["departure_date"][:10])
-    week = next(a for a, b in windows(CFG["depart_from"], CFG["depart_to"]) if a <= d <= b)
+    week = next(a for a, b in country_windows(x["country_code"]) if a <= d <= b)
     return week.isoformat(), next(i for i, (lo, hi) in enumerate(CFG["night_ranges"]) if lo <= x["number_of_nights"] <= hi)
 
 
@@ -84,7 +91,7 @@ def trip_key(market, x):
 def valid(x):
     d = x["departure_date"][:10]
     return (x["country_code"] not in CFG["excluded_countries"] and x["total_price"] > 0
-            and CFG["depart_from"] <= d <= CFG["depart_to"] and 7 <= x["number_of_nights"] <= 14
+            and country_windows(x["country_code"])[0][0].isoformat() <= d <= CFG["depart_to"] and 7 <= x["number_of_nights"] <= 14
             and x["origin_airport_code"] in CFG["origins"])
 
 
@@ -167,7 +174,7 @@ def collect():
         pools.append(p)
         for o in CFG["origins"]:
             for c in CFG["countries"]:
-                for a, b in windows(CFG["depart_from"], CFG["depart_to"]):
+                for a, b in country_windows(c):
                     for n in CFG["night_ranges"]:
                         jobs.append((market, p.submit(search, host, o, c, a, b, n)))
     found = collections.defaultdict(list)
@@ -203,14 +210,15 @@ def rank(db):
         r["board"] = board(r["room"])
         r["sek"] = round(r["price"] * rate[r["currency"]])
         r["ppn"] = r["sek"] / r["nights"]
-        r["group"] = (r["origin"], r["country_code"], int(r["stars"]), r["board"], r["span"], r["departure"][8:] > "15")
+        r["group"] = (r["origin"], r["country_code"], int(r["stars"]), r["board"], r["span"], r["departure"][5:7], r["departure"][8:] > "15")
         h = peers[r["group"]]                      # ett pris per hotell, så att inget hotell väger tyngre
         h[r["hotel_id"]] = min(r["ppn"], h.get(r["hotel_id"], 1e9))
     out = []
     for r in rows:
         g = peers[r["group"]]
-        if (len(g) < R["min_peers"] or r["stars"] < R["min_stars"] or (r["guest_rating"] or 0) < R["min_guest_rating"]
-                or not R["air_temp_min"] <= (r["air_temp"] or 0) <= R["air_temp_max"]):
+        L = {**R, **CFG.get("country_rules", {}).get(r["country_code"], {})}   # egna gränser för enstaka länder
+        if (len(g) < L["min_peers"] or r["stars"] < R["min_stars"] or (r["guest_rating"] or 0) < R["min_guest_rating"]
+                or not L["air_temp_min"] <= (r["air_temp"] or 0) <= L["air_temp_max"]):
             continue
         r["discount"] = 1 - r["ppn"] / statistics.median(g.values())
         r["score"] = (100 * min(r["discount"], 0.3) + 12 * (r["guest_rating"] - 8) + 5 * (r["stars"] - 4)
@@ -229,7 +237,7 @@ def history(db, r, run, rates):
 
 COUNTRY = {"ES": "Spanien", "GR": "Grekland", "CY": "Cypern", "IT": "Italien", "PT": "Portugal", "AL": "Albanien", "HR": "Kroatien",
            "MT": "Malta", "BG": "Bulgarien", "ME": "Montenegro", "TN": "Tunisien", "MA": "Marocko", "TH": "Thailand", "FR": "Frankrike",
-           "MU": "Mauritius", "OM": "Oman"}
+           "MU": "Mauritius", "OM": "Oman", "AE": "Förenade Arabemiraten"}
 
 
 def build():

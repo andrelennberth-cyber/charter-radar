@@ -26,7 +26,8 @@
     "TH",
     "FR",
     "MU",
-    "OM"
+    "OM",
+    "AE"
   ],
   "excluded_countries": [
     "TR",
@@ -58,6 +59,13 @@
     "min_peers": 12,
     "alert_discount": 0.25,
     "max_beach_m": 1500
+  },
+  "country_rules": {
+    "AE": {
+      "depart_from": "2027-04-01",
+      "air_temp_max": 40,
+      "min_peers": 5
+    }
   },
   "mail": {
     "min_drop": 0.1,

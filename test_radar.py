@@ -46,6 +46,22 @@ class T(unittest.TestCase):
     def test_shared_bathroom_is_skipped(self):
         radar.save(self.db, 1, "SE", [offer(hotel_name=f"H{i}", url=f"https://x/hotel/{i}/2/h", room_type="Rum med delat badrum, Frukost") for i in range(15)])
         self.assertEqual(radar.rank(self.db)[1], [])
+    def test_only_emirates_start_in_april(self):
+        april = dict(departure_date="2027-04-10T08:00:00Z")
+        self.assertTrue(radar.valid(offer(country_code="AE", **april)))
+        self.assertFalse(radar.valid(offer(**april)))
+        self.assertFalse(radar.valid(offer(country_code="AE", departure_date="2027-03-31T08:00:00Z")))
+        w = radar.country_windows("AE")
+        self.assertEqual(sum((b - a).days + 1 for a, b in w), 61)
+        self.assertEqual(w[-5:], radar.country_windows("GR"))
+        self.assertEqual(radar.cell(offer(country_code="AE", **april))[0], "2027-04-08")
+    def test_emirates_may_be_hot_but_others_may_not(self):
+        for cc, n in (("AE", 6), ("GR", 0)):
+            db = sqlite3.connect(":memory:"); db.executescript(radar.SCHEMA)
+            db.execute("INSERT INTO runs(id,started,status) VALUES(1,'2027-01-01T00:00','ok')")
+            count = 6 if cc == "AE" else 15
+            radar.save(db, 1, "DK", [offer(country_code=cc, temp_air_day=37, hotel_name=f"H{i}", url=f"https://x/hotel/{i}/2/h") for i in range(count)])
+            self.assertEqual(len(radar.rank(db)[1]), n)
     def test_rank_finds_cheap_hotel(self):
         rows = [offer(hotel_name=f"H{i}", url=f"https://x/hotel/{i}/2/h", total_price=10000) for i in range(15)]
         rows.append(offer(hotel_name="Fynd", url="https://x/hotel/99/2/h", total_price=6000))
