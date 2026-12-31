@@ -89,10 +89,11 @@ def still_available(t):
     url = f"https://{radar.CFG['markets'][t['market']]}/services/charter/api_search?" + urllib.parse.urlencode(q)
     try:
         rows = json.loads(radar.get(url)).get("results", [])
+        return any(x.get("url") and x.get("total_price") and radar.hotel_id(x) == t["hotel_id"]
+                   and x["total_price"] <= t["price"] * 1.01 for x in rows)
     except Exception as e:
         print("Kunde inte kontrollera ett pris:", type(e).__name__)
         return False
-    return any(radar.hotel_id(x) == t["hotel_id"] and x["total_price"] <= t["price"] * 1.01 for x in rows)
 
 
 def movers(db, run, trips):

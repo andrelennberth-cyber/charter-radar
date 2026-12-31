@@ -1,4 +1,5 @@
-import sqlite3, unittest, radar
+import contextlib, io, sqlite3, tempfile, unittest, radar
+from unittest import mock
 
 def offer(**k):
     return {**dict(supplier_name="Ving", hotel_name="A", country_name="Grekland", country_code="GR", destination_name="Kos",
@@ -62,6 +63,32 @@ class T(unittest.TestCase):
             count = 6 if cc == "AE" else 15
             radar.save(db, 1, "DK", [offer(country_code=cc, temp_air_day=37, hotel_name=f"H{i}", url=f"https://x/hotel/{i}/2/h") for i in range(count)])
             self.assertEqual(len(radar.rank(db)[1]), n)
+    def test_incomplete_offers_never_stop_the_rest(self):
+        good = [offer(hotel_name=f"H{i}", url=f"https://x/hotel/{i}/2/h") for i in range(15)]
+        bad = [{k: v for k, v in offer(url="https://x/hotel/77/2/h").items() if k != f} for f in offer()]
+        bad += [offer(url="https://x/hotel/78/2/h", **{f: None}) for f in offer() if f != "url"]
+        skipped = radar.save(self.db, 1, "SE", good + bad)
+        self.assertGreater(skipped, 0)
+        self.assertGreaterEqual(len(radar.rank(self.db)[1]), 15)
+        for f in ("room_type", "supplier_name", "destination_name", "guest_rating", "features"):
+            self.assertEqual(radar.save(self.db, 1, "SE", [{k: v for k, v in offer().items() if k != f}]), 0)
+    def collect(self, answer, db):
+        with mock.patch.object(radar, "DB", db), mock.patch.object(radar, "RETRY_WAIT", 0), mock.patch.object(radar, "sek_per_dkk", return_value=1.5), \
+             mock.patch.object(radar, "search", side_effect=answer), contextlib.redirect_stdout(io.StringIO()):
+            return radar.collect()
+    def test_collect_retries_and_notices_missing_supply(self):
+        with tempfile.TemporaryDirectory() as d:
+            db, tried = d + "/p.db", set()
+            old = sqlite3.connect(db); old.executescript(radar.SCHEMA); old.close()
+            full = [offer(url=f"https://x/hotel/{i}/2/h") for i in range(20)]
+            def flaky(*q):
+                if str(q) in tried: return full, 1, None
+                tried.add(str(q)); return [], 1, "tillfälligt fel"
+            self.assertTrue(self.collect(flaky, db))
+            self.assertFalse(self.collect(lambda *q: ([], 1, "nere"), db))
+            self.assertFalse(self.collect(lambda *q: (full[:3], 1, None), db))
+            self.assertTrue(self.collect(lambda *q: (full, 1, None), db))
+            self.assertEqual([r[0] for r in sqlite3.connect(db).execute("SELECT status FROM runs")], ["ok", "misslyckad", "misslyckad", "ok"])
     def test_rank_finds_cheap_hotel(self):
         rows = [offer(hotel_name=f"H{i}", url=f"https://x/hotel/{i}/2/h", total_price=10000) for i in range(15)]
         rows.append(offer(hotel_name="Fynd", url="https://x/hotel/99/2/h", total_price=6000))

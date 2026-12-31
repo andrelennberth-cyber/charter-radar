@@ -16,6 +16,7 @@ UA = {"User-Agent": "charter-radar/0.1"}
 PAUSE = 0.5          # sekunder mellan anrop, per arbetare
 WORKERS = 2          # arbetare per sajt
 PAGE = 25
+RETRY_WAIT = 60      # sekunder innan misslyckade frågor ställs om
 FIELDS = ("supplier_name hotel_name country_name country_code destination_name departure_date "
           "number_of_nights origin_airport_code total_price currency rating guest_rating features "
           "room_type temp_air_day distance_beach hotel_image url").split()
@@ -62,7 +63,7 @@ def country_windows(code):
 
 
 def board(room):
-    t = room.lower()
+    t = (room or "").lower()
     for label, pat in (("all inclusive", r"all.?incl|allt inkl|alt inkl"), ("helpension", r"helpension|helpension|fuldpension|full board"),
                        ("halvpension", r"halvpension|half board"),
                        ("ingen mat", r"inga måltider|utan måltider|ingen måltid|uden måltider|uden forplejning|ingen forplejning|room only"),
@@ -133,18 +134,28 @@ def sek_per_dkk(db):
 
 
 def save(db, run, market, rows):
-    best = {}
-    for x in filter(valid, rows):
-        k = trip_key(market, x)
+    """Sparar priserna och returnerar hur många resor som hoppades över för att viktiga uppgifter saknades."""
+    best, skipped = {}, 0
+    for x in rows:
+        try:                                       # en trasig resa får aldrig stoppa resten
+            if not valid(x):
+                continue
+            k = trip_key(market, x)
+            if not x["hotel_name"] or x["currency"] not in ("SEK", "DKK"):
+                raise ValueError
+            x["rating"] + x["total_price"]
+        except (KeyError, TypeError, ValueError, AttributeError):
+            skipped += 1
+            continue
         if k not in best or x["total_price"] < best[k]["total_price"]:
             best[k] = x
     for k, x in best.items():
         week, span = cell(x)
         old = db.execute("SELECT id,price FROM trips WHERE key=?", (k,)).fetchone()
-        v = dict(key=k, market=market, hotel_id=hotel_id(x), supplier=x["supplier_name"], hotel=x["hotel_name"],
-                 country=x["country_name"], country_code=x["country_code"], destination=x["destination_name"],
+        v = dict(key=k, market=market, hotel_id=hotel_id(x), supplier=x.get("supplier_name") or "Okänd säljare", hotel=x["hotel_name"],
+                 country=x.get("country_name") or x["country_code"], country_code=x["country_code"], destination=x.get("destination_name") or "",
                  origin=x["origin_airport_code"], week=week, span=span, departure=x["departure_date"][:10],
-                 nights=x["number_of_nights"], room=x["room_type"], stars=x["rating"], guest_rating=x.get("guest_rating"),
+                 nights=x["number_of_nights"], room=x.get("room_type") or "", stars=x["rating"], guest_rating=x.get("guest_rating"),
                  adults_only=int("adultsonly" in (x.get("features") or [])), air_temp=x.get("temp_air_day"),
                  beach_m=x.get("distance_beach"), image=x.get("hotel_image"), url=x["url"], price=x["total_price"],
                  currency=x["currency"], last_run=run)
@@ -156,6 +167,7 @@ def save(db, run, market, rows):
             tid = db.execute(f"INSERT INTO trips({','.join(v)}) VALUES({','.join('?' * len(v))})", (*v.values(),)).lastrowid
         if not old or old[1] != x["total_price"]:
             db.execute("INSERT OR REPLACE INTO prices VALUES(?,?,?)", (tid, run, x["total_price"]))
+    return skipped
 
 
 def now():
@@ -165,32 +177,50 @@ def now():
 def collect():
     db = sqlite3.connect(DB)
     db.executescript(SCHEMA)
+    if "trips" not in [c[1] for c in db.execute("PRAGMA table_info(runs)")]:
+        db.execute("ALTER TABLE runs ADD COLUMN trips INTEGER DEFAULT 0")
     rate = sek_per_dkk(db)
     run = db.execute("INSERT INTO runs(started,status,sek_per_dkk) VALUES(?,'pågår',?)", (now(), rate)).lastrowid
     db.commit()
-    pools, jobs, reqs, errors = [], [], 0, []
+    pools, jobs, reqs, errors, skipped = {}, [], 0, [], 0
     for market, host in CFG["markets"].items():
         p = ThreadPoolExecutor(WORKERS)
-        pools.append(p)
+        pools[market] = p
         for o in CFG["origins"]:
             for c in CFG["countries"]:
                 for a, b in country_windows(c):
                     for n in CFG["night_ranges"]:
-                        jobs.append((market, p.submit(search, host, o, c, a, b, n)))
+                        q = (host, o, c, a, b, n)
+                        jobs.append((market, q, p.submit(search, *q)))
     found = collections.defaultdict(list)
-    for market, f in jobs:
+    again = []
+    for market, q, f in jobs:
         rows, n, err = f.result()
         reqs += n
         if err:
-            errors.append(err)
-        found[market] += rows
+            again.append((market, q))
+        else:
+            found[market] += rows
+    if again:
+        print(f"{len(again)} frågor misslyckades och ställs om")
+        time.sleep(RETRY_WAIT)
+        for market, f in [(m, pools[m].submit(search, *q)) for m, q in again]:
+            rows, n, err = f.result()
+            reqs += n
+            if err:
+                errors.append(err)
+            found[market] += rows
     for market, rows in found.items():
-        save(db, run, market, rows)
+        skipped += save(db, run, market, rows)
     status = "ok" if not errors else "delvis" if len(errors) < len(jobs) * 0.1 else "misslyckad"
-    db.execute("UPDATE runs SET finished=?,status=?,requests=?,errors=? WHERE id=?", (now(), status, reqs, len(errors), run))
+    # Halveras utbudet har källan troligen ändrats. Då ska det synas, i stället för att sidan töms i tysthet.
+    got = db.execute("SELECT count(*) FROM trips WHERE last_run=?", (run,)).fetchone()[0]
+    if got < 0.5 * (db.execute("SELECT trips FROM runs WHERE status IN ('ok','delvis') ORDER BY id DESC LIMIT 1").fetchone() or [0])[0]:
+        status = "misslyckad"
+        print("För få resor jämfört med förra hämtningen")
+    db.execute("UPDATE runs SET finished=?,status=?,requests=?,errors=?,trips=? WHERE id=?", (now(), status, reqs, len(errors), got, run))
     db.commit()
-    n = db.execute("SELECT count(*) FROM trips WHERE last_run=?", (run,)).fetchone()[0]
-    print(f"Hämtning {run}: {status}, {n} resor, {reqs} anrop, {len(errors)} fel")
+    print(f"Hämtning {run}: {status}, {got} resor, {reqs} anrop, {len(errors)} fel, {skipped} ofullständiga resor överhoppade")
     for e in errors[:5]:
         print("  ", e)
     return status != "misslyckad"
